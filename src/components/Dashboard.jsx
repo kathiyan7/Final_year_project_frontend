@@ -1,6 +1,7 @@
 //frontend/src/components/Dashboard.jsx
 import React, { useState, useEffect } from 'react';
 import { Video, Clock, TrendingUp, Sparkles, Play, Trash2, RefreshCw } from 'lucide-react';
+import API_BASE_URL from '../config';
 
 function Dashboard({ onClose }) {
   const [stats, setStats] = useState(null);
@@ -15,15 +16,15 @@ function Dashboard({ onClose }) {
   const loadData = async () => {
     setLoading(true);
     setError(null);
-    
+
     try {
       // Fetch stats
-      const statsResponse = await fetch('http://localhost:5000/api/stats');
+      const statsResponse = await fetch(`${API_BASE_URL}/api/stats`);
       const statsData = await statsResponse.json();
       setStats(statsData.stats);
 
       // Fetch videos
-      const videosResponse = await fetch('http://localhost:5000/api/videos');
+      const videosResponse = await fetch(`${API_BASE_URL}/api/videos`);
       const videosData = await videosResponse.json();
       setVideos(videosData.videos);
     } catch (err) {
@@ -40,7 +41,7 @@ function Dashboard({ onClose }) {
     }
 
     try {
-      await fetch(`http://localhost:5000/api/video/${videoId}`, {
+      await fetch(`${API_BASE_URL}/api/video/${videoId}`, {
         method: 'DELETE'
       });
       loadData();
@@ -163,17 +164,16 @@ function Dashboard({ onClose }) {
                       <h4 className="text-white font-bold text-lg mb-1 truncate">
                         {video.title}
                       </h4>
-                      
+
                       <div className="flex flex-wrap items-center gap-3 mb-2">
                         <span className="text-purple-200 text-sm flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {video.duration}
                         </span>
-                        <span className={`text-xs px-2 py-1 rounded ${
-                          video.status === 'completed' 
-                            ? 'bg-green-500/20 text-green-300' 
+                        <span className={`text-xs px-2 py-1 rounded ${video.status === 'completed'
+                            ? 'bg-green-500/20 text-green-300'
                             : 'bg-yellow-500/20 text-yellow-300'
-                        }`}>
+                          }`}>
                           {video.status}
                         </span>
                       </div>
@@ -181,7 +181,7 @@ function Dashboard({ onClose }) {
                       <p className="text-purple-300 text-sm truncate">
                         {video.originalInput}
                       </p>
-                      
+
                       <p className="text-purple-400 text-xs mt-1">
                         Created: {formatDate(video.createdAt)}
                       </p>

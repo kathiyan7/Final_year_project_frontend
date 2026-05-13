@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { BookOpen, Video, Sparkles, Upload, ArrowRight, CheckCircle, Loader, Play, Download, Share2, Clock, TrendingUp, Image as ImageIcon, Mic } from 'lucide-react';
 import Dashboard from './components/Dashboard';
+import VoiceInput from './components/VoiceInput';
+import API_BASE_URL from './config';
 
 export default function AILearningPlatform() {
   const [activeTab, setActiveTab] = useState('topic');
@@ -39,7 +41,7 @@ export default function AILearningPlatform() {
 
   const testConnection = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/health');
+      const response = await fetch(`${API_BASE_URL}/api/health`);
       const data = await response.json();
       console.log('✅ Backend connected:', data);
       setBackendStatus('connected');
@@ -72,9 +74,9 @@ export default function AILearningPlatform() {
       const endpoint = activeTab === 'topic' ? '/api/generate/topic' : '/api/generate/content';
       const payload = activeTab === 'topic' ? { topic: topicInput } : { content: contentInput };
 
-      console.log('🚀 Sending request to:', `http://localhost:5000${endpoint}`);
+      console.log('🚀 Sending request to:', `${API_BASE_URL}${endpoint}`);
 
-      const response = await fetch(`http://localhost:5000${endpoint}`, {
+      const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -178,20 +180,18 @@ export default function AILearningPlatform() {
                 </div>
               </div>
               <div className="flex items-center gap-4">
-                <div className={`hidden md:flex items-center gap-2 px-4 py-2 rounded-lg border ${
-                  backendStatus === 'connected' 
-                    ? 'bg-green-500/20 border-green-500/50' 
-                    : backendStatus === 'disconnected'
+                <div className={`hidden md:flex items-center gap-2 px-4 py-2 rounded-lg border ${backendStatus === 'connected'
+                  ? 'bg-green-500/20 border-green-500/50'
+                  : backendStatus === 'disconnected'
                     ? 'bg-red-500/20 border-red-500/50'
                     : 'bg-yellow-500/20 border-yellow-500/50'
-                }`}>
-                  <div className={`w-2 h-2 rounded-full ${
-                    backendStatus === 'connected' ? 'bg-green-400' : 
+                  }`}>
+                  <div className={`w-2 h-2 rounded-full ${backendStatus === 'connected' ? 'bg-green-400' :
                     backendStatus === 'disconnected' ? 'bg-red-400' : 'bg-yellow-400'
-                  } animate-pulse`}></div>
+                    } animate-pulse`}></div>
                   <span className="text-white text-sm font-medium">
-                    {backendStatus === 'connected' ? 'Server Online' : 
-                     backendStatus === 'disconnected' ? 'Server Offline' : 'Checking...'}
+                    {backendStatus === 'connected' ? 'Server Online' :
+                      backendStatus === 'disconnected' ? 'Server Offline' : 'Checking...'}
                   </span>
                 </div>
                 <div className="hidden md:flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm rounded-lg border border-white/20">
@@ -200,7 +200,7 @@ export default function AILearningPlatform() {
                     {recentVideos.length} videos created
                   </span>
                 </div>
-                <button 
+                <button
                   onClick={() => setShowDashboard(true)}
                   className="px-6 py-2 bg-white/20 backdrop-blur-sm rounded-lg text-white hover:bg-white/30 transition-all border border-white/30"
                 >
@@ -227,22 +227,20 @@ export default function AILearningPlatform() {
               <div className="flex gap-4 mb-8 justify-center">
                 <button
                   onClick={() => setActiveTab('topic')}
-                  className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${
-                    activeTab === 'topic'
-                      ? 'bg-white text-purple-900 shadow-xl scale-105'
-                      : 'bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm border border-white/30'
-                  }`}
+                  className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${activeTab === 'topic'
+                    ? 'bg-white text-purple-900 shadow-xl scale-105'
+                    : 'bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm border border-white/30'
+                    }`}
                 >
                   <BookOpen className="w-5 h-5" />
                   Enter Topic
                 </button>
                 <button
                   onClick={() => setActiveTab('content')}
-                  className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${
-                    activeTab === 'content'
-                      ? 'bg-white text-purple-900 shadow-xl scale-105'
-                      : 'bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm border border-white/30'
-                  }`}
+                  className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${activeTab === 'content'
+                    ? 'bg-white text-purple-900 shadow-xl scale-105'
+                    : 'bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm border border-white/30'
+                    }`}
                 >
                   <Upload className="w-5 h-5" />
                   Provide Content
@@ -255,15 +253,23 @@ export default function AILearningPlatform() {
                     <label className="block text-white text-lg font-semibold mb-3">
                       What do you want to learn today?
                     </label>
-                    <input
-                      type="text"
-                      value={topicInput}
-                      onChange={(e) => setTopicInput(e.target.value)}
-                      placeholder="e.g., Quantum Physics, Machine Learning, Ancient History..."
-                      className="w-full px-6 py-4 bg-white/20 backdrop-blur-sm border-2 border-white/30 rounded-xl text-white placeholder-purple-200 focus:outline-none focus:border-purple-400 transition-all text-lg"
-                      disabled={isGenerating}
-                      onKeyPress={(e) => e.key === 'Enter' && topicInput && handleGenerate()}
-                    />
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={topicInput}
+                        onChange={(e) => setTopicInput(e.target.value)}
+                        placeholder="e.g., Quantum Physics, Machine Learning, Ancient History..."
+                        className="w-full px-6 py-4 pr-16 bg-white/20 backdrop-blur-sm border-2 border-white/30 rounded-xl text-white placeholder-purple-200 focus:outline-none focus:border-purple-400 transition-all text-lg"
+                        disabled={isGenerating}
+                        onKeyPress={(e) => e.key === 'Enter' && topicInput && handleGenerate()}
+                      />
+                      <div className="absolute right-2 top-1/2 -translate-y-1/2 z-10">
+                        <VoiceInput
+                          onTranscript={setTopicInput}
+                          disabled={isGenerating}
+                        />
+                      </div>
+                    </div>
                     <p className="text-purple-200 text-sm mt-3">
                       💡 Our AI will research and create a comprehensive video lesson
                     </p>
@@ -273,14 +279,22 @@ export default function AILearningPlatform() {
                     <label className="block text-white text-lg font-semibold mb-3">
                       Paste your content or learning material
                     </label>
-                    <textarea
-                      value={contentInput}
-                      onChange={(e) => setContentInput(e.target.value)}
-                      placeholder="Paste your notes, article, or any learning material here..."
-                      rows={8}
-                      className="w-full px-6 py-4 bg-white/20 backdrop-blur-sm border-2 border-white/30 rounded-xl text-white placeholder-purple-200 focus:outline-none focus:border-purple-400 transition-all text-lg resize-none"
-                      disabled={isGenerating}
-                    />
+                    <div className="relative">
+                      <textarea
+                        value={contentInput}
+                        onChange={(e) => setContentInput(e.target.value)}
+                        placeholder="Paste your notes, article, or any learning material here..."
+                        rows={8}
+                        className="w-full px-6 py-4 pr-16 bg-white/20 backdrop-blur-sm border-2 border-white/30 rounded-xl text-white placeholder-purple-200 focus:outline-none focus:border-purple-400 transition-all text-lg resize-none"
+                        disabled={isGenerating}
+                      />
+                      <div className="absolute right-4 bottom-4 z-10">
+                        <VoiceInput
+                          onTranscript={(text) => setContentInput(prev => prev + (prev ? ' ' : '') + text)}
+                          disabled={isGenerating}
+                        />
+                      </div>
+                    </div>
                     <p className="text-purple-200 text-sm mt-3">
                       💡 We'll analyze your content and create an educational video
                     </p>
@@ -333,13 +347,12 @@ export default function AILearningPlatform() {
                       const Icon = step.icon;
                       return (
                         <div key={index} className="flex items-center gap-4">
-                          <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${
-                            index < generationStep
-                              ? 'bg-green-500 scale-110'
-                              : index === generationStep
+                          <div className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${index < generationStep
+                            ? 'bg-green-500 scale-110'
+                            : index === generationStep
                               ? 'bg-blue-500 animate-pulse scale-110'
                               : 'bg-white/20'
-                          }`}>
+                            }`}>
                             {index < generationStep ? (
                               <CheckCircle className="w-7 h-7 text-white" />
                             ) : index === generationStep ? (
@@ -349,14 +362,13 @@ export default function AILearningPlatform() {
                             )}
                           </div>
                           <div className="flex-1">
-                            <p className={`font-semibold text-lg transition-all ${
-                              index <= generationStep ? 'text-white' : 'text-purple-300'
-                            }`}>
+                            <p className={`font-semibold text-lg transition-all ${index <= generationStep ? 'text-white' : 'text-purple-300'
+                              }`}>
                               {step.text}
                             </p>
                             {index === generationStep && (
                               <div className="w-full bg-white/20 h-1 rounded-full mt-2 overflow-hidden">
-                                <div className="h-full bg-blue-400 animate-pulse" style={{width: '60%'}}></div>
+                                <div className="h-full bg-blue-400 animate-pulse" style={{ width: '60%' }}></div>
                               </div>
                             )}
                           </div>
@@ -399,8 +411,8 @@ export default function AILearningPlatform() {
                   <h3 className="text-2xl font-bold text-white mb-6">Recent Videos</h3>
                   <div className="grid md:grid-cols-2 gap-4">
                     {recentVideos.map((video) => (
-                      <div 
-                        key={video.id} 
+                      <div
+                        key={video.id}
                         onClick={() => setVideoResult(video)}
                         className="bg-white/10 backdrop-blur-xl rounded-xl p-4 border border-white/20 hover:bg-white/15 transition-all cursor-pointer"
                       >
@@ -457,8 +469,8 @@ export default function AILearningPlatform() {
               <div className="bg-white/20 backdrop-blur-sm rounded-2xl overflow-hidden mb-6">
                 {videoResult.metadata?.realVideo && videoResult.videoUrl ? (
                   <div className="relative aspect-video bg-black">
-                    <video 
-                      controls 
+                    <video
+                      controls
                       className="w-full h-full"
                       poster={videoResult.thumbnail}
                       onError={(e) => {
@@ -473,8 +485,8 @@ export default function AILearningPlatform() {
                 ) : (
                   <div className="relative aspect-video bg-gradient-to-br from-purple-600 to-blue-600">
                     {videoResult.thumbnail && (
-                      <img 
-                        src={videoResult.thumbnail} 
+                      <img
+                        src={videoResult.thumbnail}
                         alt={videoResult.title || videoResult.topic}
                         className="w-full h-full object-cover"
                       />
@@ -489,7 +501,7 @@ export default function AILearningPlatform() {
                     </div>
                   </div>
                 )}
-                
+
                 <div className="p-6 bg-gradient-to-r from-purple-900/50 to-blue-900/50">
                   <h4 className="text-2xl font-bold text-white mb-2">
                     {videoResult.title || videoResult.topic}
@@ -539,7 +551,7 @@ export default function AILearningPlatform() {
                 ) : (
                   <button
                     onClick={() => {
-                      const scriptText = videoResult.script.scenes.map((scene) => 
+                      const scriptText = videoResult.script.scenes.map((scene) =>
                         `Scene ${scene.id}: ${scene.visualType}\nDuration: ${scene.duration}s\n\nNarration:\n${scene.narration}\n\n${scene.visualDescription ? `Visual: ${scene.visualDescription}\n\n` : ''}---\n\n`
                       ).join('');
                       const blob = new Blob([`${videoResult.title || videoResult.topic}\n\n${scriptText}`], { type: 'text/plain' });
@@ -556,7 +568,7 @@ export default function AILearningPlatform() {
                     Download Script
                   </button>
                 )}
-                
+
                 <button
                   onClick={() => {
                     const dataStr = JSON.stringify(videoResult, null, 2);
@@ -573,7 +585,7 @@ export default function AILearningPlatform() {
                   <Download className="w-5 h-5" />
                   Export JSON
                 </button>
-                
+
                 <button
                   onClick={shareVideo}
                   className="flex items-center justify-center gap-2 bg-white/20 backdrop-blur-sm text-white font-bold py-4 px-6 rounded-xl hover:bg-white/30 transition-all border border-white/30"
@@ -610,8 +622,8 @@ export default function AILearningPlatform() {
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     {videoResult.visuals.map((visual, idx) => (
                       <div key={idx} className="relative group">
-                        <img 
-                          src={visual.url} 
+                        <img
+                          src={visual.url}
                           alt={`Scene ${visual.sceneId}`}
                           className="w-full h-32 object-cover rounded-lg border-2 border-white/20 group-hover:border-purple-400 transition-all"
                           onError={(e) => {
