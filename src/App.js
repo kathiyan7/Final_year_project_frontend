@@ -63,49 +63,108 @@ export default function AILearningPlatform() {
     setGenerationStep(0);
     setError(null);
 
+    let progressInterval;
+
     try {
-      const progressInterval = setInterval(() => {
+      // Fake progress timer - slower since generation takes a while
+      progressInterval = setInterval(() => {
         setGenerationStep(prev => {
           if (prev < 4) return prev + 1;
           return prev;
         });
-      }, 3000);
+      }, 15000); 
 
       const endpoint = activeTab === 'topic' ? '/api/generate/topic' : '/api/generate/content';
       const payload = activeTab === 'topic' ? { topic: topicInput } : { content: contentInput };
 
       console.log('🚀 Sending request to:', `${API_BASE_URL}${endpoint}`);
 
+      // 1. Initial request to start background job
       const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
 
-      clearInterval(progressInterval);
-
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || errorData.error || 'Failed to generate video');
+        clearInterval(progressInterval);
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || errorData.error || 'Failed to initiate video generation');
       }
 
       const data = await response.json();
-      console.log('✅ Response received:', data);
+      console.log('✅ Initial response received:', data);
 
-      if (data.success) {
-        const videoData = {
-          ...data.data,
-          id: Date.now(),
-          createdAt: new Date().toISOString()
-        };
-        setVideoResult(videoData);
-        saveVideoToRecent(videoData);
-        setGenerationStep(5);
+      if (data.success && data.data) {
+        // If the video was already cached and completed
+        if (data.data.status === 'completed') {
+          clearInterval(progressInterval);
+          const videoData = {
+            ...data.data,
+            id: data.data.videoId || Date.now(),
+            createdAt: data.data.metadata?.createdAt || new Date().toISOString()
+          };
+          setVideoResult(videoData);
+          saveVideoToRecent(videoData);
+          setGenerationStep(5);
+          setIsGenerating(false);
+          return;
+        }
+
+        // Otherwise, poll for status
+        const videoId = data.data.videoId;
+        let isComplete = false;
+        let pollCount = 0;
+        
+        while (!isComplete && pollCount < 120) { // 120 * 5s = 10 minutes max
+          await new Promise(resolve => setTimeout(resolve, 5000)); // Poll every 5 seconds
+          pollCount++;
+          
+          try {
+            const pollResponse = await fetch(`${API_BASE_URL}/api/video/${videoId}`);
+            if (!pollResponse.ok) continue;
+            
+            const pollData = await pollResponse.json();
+            
+            if (pollData.success && pollData.data) {
+              const status = pollData.data.status;
+              
+              if (status === 'completed') {
+                isComplete = true;
+                clearInterval(progressInterval);
+                
+                const videoData = {
+                  ...pollData.data,
+                  id: pollData.data._id || videoId,
+                  createdAt: pollData.data.createdAt || new Date().toISOString()
+                };
+                setVideoResult(videoData);
+                saveVideoToRecent(videoData);
+                setGenerationStep(5);
+              } else if (status === 'failed') {
+                isComplete = true;
+                clearInterval(progressInterval);
+                throw new Error(pollData.data.error || 'Video generation failed during processing');
+              }
+              // If status is 'processing', keep looping
+            }
+          } catch (pollErr) {
+            console.warn('Polling error (will retry):', pollErr);
+          }
+        }
+        
+        if (!isComplete) {
+          clearInterval(progressInterval);
+          throw new Error('Video generation timed out. Please try again later.');
+        }
+        
       } else {
-        throw new Error('Failed to generate video');
+        clearInterval(progressInterval);
+        throw new Error('Invalid response from server');
       }
 
     } catch (err) {
+      if (progressInterval) clearInterval(progressInterval);
       console.error('❌ Generation error:', err);
       setError(err.message || 'Failed to generate video. Please try again.');
     } finally {
