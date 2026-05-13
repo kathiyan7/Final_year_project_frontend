@@ -21,15 +21,18 @@ function Dashboard({ onClose }) {
       // Fetch stats
       const statsResponse = await fetch(`${API_BASE_URL}/api/stats`);
       const statsData = await statsResponse.json();
-      setStats(statsData.stats);
+      if (!statsResponse.ok || statsData.error) throw new Error('API Error');
+      setStats(statsData.stats || null);
 
       // Fetch videos
       const videosResponse = await fetch(`${API_BASE_URL}/api/videos`);
       const videosData = await videosResponse.json();
-      setVideos(videosData.videos);
+      if (!videosResponse.ok || videosData.error) throw new Error('API Error');
+      setVideos(videosData.videos || []);
     } catch (err) {
       console.error('Error loading data:', err);
-      setError('Failed to load dashboard data');
+      setError('Failed to load dashboard data. Please check your backend connection.');
+      setVideos([]);
     } finally {
       setLoading(false);
     }
