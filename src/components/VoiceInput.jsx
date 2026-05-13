@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { Mic, MicOff, Loader } from 'lucide-react';
+import { Mic, MicOff } from 'lucide-react';
 
 const VoiceInput = ({ onTranscript, disabled = false, className = '' }) => {
     const [isListening, setIsListening] = useState(false);

@@ -1,7 +1,7 @@
 // frontend/src/App.js - COMPLETE FINAL VERSION
 
 import React, { useState, useEffect } from 'react';
-import { BookOpen, Video, Sparkles, Upload, ArrowRight, CheckCircle, Loader, Play, Download, Share2, Clock, TrendingUp, Image as ImageIcon, Mic } from 'lucide-react';
+import { BookOpen, Video, Sparkles, Upload, ArrowRight, CheckCircle, Loader, Play, Download, Share2, Clock, Image as ImageIcon, Mic } from 'lucide-react';
 import Dashboard from './components/Dashboard';
 import VoiceInput from './components/VoiceInput';
 import API_BASE_URL from './config';
