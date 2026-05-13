@@ -116,7 +116,7 @@ export default function AILearningPlatform() {
         let isComplete = false;
         let pollCount = 0;
         
-        while (!isComplete && pollCount < 120) { // 120 * 5s = 10 minutes max
+        while (!isComplete && pollCount < 360) { // 360 * 5s = 30 minutes max
           await new Promise(resolve => setTimeout(resolve, 5000)); // Poll every 5 seconds
           pollCount++;
           
@@ -136,7 +136,8 @@ export default function AILearningPlatform() {
                 const videoData = {
                   ...pollData.data,
                   id: pollData.data._id || videoId,
-                  createdAt: pollData.data.createdAt || new Date().toISOString()
+                  createdAt: pollData.data.createdAt || new Date().toISOString(),
+                  thumbnail: pollData.data.thumbnailUrl || pollData.data.thumbnail
                 };
                 setVideoResult(videoData);
                 saveVideoToRecent(videoData);
